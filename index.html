@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 백석고 진로탄탄 로드맵</title>
+<style>
+:root{--bg:#f5f7fa;--ink:#1d2c3a;--line:#8b9aaa;--central:#173d53;--accent:#dceaf5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+header{padding:16px 18px 10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(18px,3vw,26px);margin:0}
+header p{margin:4px 0 0;color:#627181;font-size:13px}
+.actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;border:1px solid #c7d1dc;background:white;color:#2c4355;border-radius:999px;padding:8px 13px;cursor:pointer}
+button:hover{background:#e9f0f6}
+main{padding:0 12px 14px}
+#viewport{height:calc(100dvh - 105px);min-height:480px;border:1px solid #d9e0e7;border-radius:18px;background:#fff;overflow:hidden;position:relative;touch-action:none}
+svg{width:100%;height:100%;display:block;cursor:grab}
+svg:active{cursor:grabbing}
+.link{fill:none;stroke:var(--line);stroke-width:2.2;stroke-linecap:round}
+.node{cursor:pointer;outline:none}
+.node rect,.node circle{stroke-width:1.5;filter:none}
+.node text{font-family:inherit;text-anchor:middle;dominant-baseline:middle;pointer-events:none;font-size:13px;font-weight:600}
+.node .sub{font-size:10.5px;font-weight:500}
+.node:focus rect,.node:focus circle{stroke:#172e41;stroke-width:3}
+#help{position:absolute;left:12px;bottom:12px;background:#ffffffeb;border:1px solid #dce3e9;border-radius:12px;padding:9px 12px;font-size:12px;color:#627181;max-width:calc(100% - 24px)}
+#detail{display:none;position:absolute;right:12px;top:12px;width:min(340px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:#fff;border:1px solid #d5dee7;border-radius:16px;box-shadow:0 8px 28px #24384a20;padding:15px}
+#detail h2{font-size:17px;margin:0 28px 5px 0}
+#detail .meta{font-size:12px;color:#657687;margin-bottom:10px}
+#detail p{font-size:14px;line-height:1.55;margin:8px 0}
+#close{position:absolute;right:9px;top:8px;padding:4px 9px}
+@media(max-width:600px){#viewport{height:calc(100dvh - 120px);min-height:500px}header{padding:12px}main{padding:0 8px 8px}.actions button{padding:7px 10px;font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>2026 백석고 진로탄탄 로드맵</h1><p>핵심 역량 → 학년 → 세부 활동 · 노드를 눌러 펼치거나 접어 보세요.</p></div>
+  <div class="actions">
+    <button id="expand">첫 번째 가지 펼치기</button><button id="collapse">처음으로</button><button id="zoomIn">＋</button><button id="zoomOut">－</button>
+  </div>
+</header>
+<main><div id="viewport">
+<svg id="map" viewBox="0 0 1600 1100" role="img" aria-label="클릭 가능한 방사형 마인드맵">
+  <g id="scene"></g>
+</svg>
+<div id="detail"><button id="close">닫기</button><h2 id="dtitle"></h2><div class="meta" id="dmeta"></div><div id="dbody"></div></div>
+<div id="help">가운데에서 바깥으로 가지가 뻗는 마인드맵입니다. 노드를 누르면 하위 항목이 나타납니다. 빈 공간을 드래그해 이동하고 확대·축소할 수 있습니다.</div>
+</div></main>
+<script>
+const data = [
+ {name:"AI·디지털 역량",color:"#d8eee8",text:"#20594e",years:[
+  {name:"1학년 · 탐색·기초",items:[["(세특) AI 교과 융합 코티칭","희망 교과 (2027 확대)"], ["(자율) AI 캠프","선택/전체"], ["(자율) AI 윤리캠프","희망"]]},
+  {name:"2학년 · 심화·확장",items:[["(세특) AI 교과 융합 코티칭","희망 교과 (2027 확대)"], ["(진로) AI 융합·심화캠프","선택/전체"]]},
+  {name:"3학년 · 실천·진학",items:[["(세특) AI 교과 융합 코티칭","희망 교과 (2027 확대)"], ["해당 학년 운영 프로그램 없음","별도 운영 없음"]]}
+ ]},
+ {name:"탐구 역량",color:"#dceaf5",text:"#245779",years:[
+  {name:"1학년 · 탐색·기초",items:[["(자율) 글래스 스텝 업(7·12월)","희망 · 2학년 중심"], ["과학학술제","선발/학년별"], ["(자율) 물/화/의/생명/천문 창의과학실험캠프","선착순 (1·2학년 공통; 2027 생명동아리 대학 연계)"], ["(진로) 꿈 챌린지 프로젝트","희망"], ["(교과) 과학산책","선발"]]},
+  {name:"2학년 · 심화·확장",items:[["(자율) 글래스 스텝 업(7·12월)","희망 · 2학년 중심"], ["과학학술제","선발/학년별"], ["(자율) 물/화/의/생명/천문 창의과학실험캠프","선착순 (1·2학년 공통; 2027 생명동아리 대학 연계)"], ["(진로) AI+X 진로융합 프로젝트","전체"], ["(진로) 메타전공 프로젝트","희망"]]},
+  {name:"3학년 · 실천·진학",items:[["(자율) 글래스 스텝 업(7·12월)","희망 · 2학년 중심"], ["과학학술제","선발/학년별"], ["(진로) 메타전공 프로젝트(리더)","희망"], ["(과세특) 탐구 스위치 온","희망"]]}
+ ]},
+ {name:"인문·비판적 사고 역량",color:"#f2e5cf",text:"#805b2b",years:[
+  {name:"1학년 · 탐색·기초",items:[["(자율) 굿모닝 클래식","선착순"], ["(자율) 공동저자 책쓰기","희망"], ["(자율) 동문특강/인문학 향연","전체 (2027 별별인문학)"], ["(자율) 사계절 인문학","선착순"], ["(자율) 철학으로 읽는 AI","선발"], ["(자율) 얼리버드 독서토론캠프","선발"], ["(교과) 역사탐방","희망"]]},
+  {name:"2학년 · 심화·확장",items:[["(자율) 굿모닝 클래식","선착순"], ["(자율) 공동저자 책쓰기","희망"], ["(자율) 동문특강/인문학 향연","전체 (2027 별별인문학)"], ["(자율) 사계절 인문학","선착순"], ["해당 학년 별도 프로그램 없음","—"]]},
+  {name:"3학년 · 실천·진학",items:[["(자율) 굿모닝 클래식","선착순"], ["(자율) 공동저자 책쓰기","희망"], ["(자율) 동문특강/인문학 향연","전체 (2027 별별인문학)"], ["(자율) 사계절 인문학","선착순"], ["해당 학년 별도 프로그램 없음","—"]]}
+ ]},
+ {name:"공동체·실천 역량",color:"#f0dfe3",text:"#824653",years:[
+  {name:"1학년 · 탐색·기초",items:[["학생주도 리더십캠프/학생자치 활동","학생자치"], ["초중학생멘토링","희망 (2027 확대)"], ["사제동행스포츠","희망"], ["(자율/봉사) 행복학교 프로젝트","희망/희망"], ["(자율) 학급 연극·합창","전체/전체"]]},
+  {name:"2학년 · 심화·확장",items:[["학생주도 리더십캠프/학생자치 활동","학생자치"], ["초중학생멘토링","희망 (2027 확대)"], ["사제동행스포츠","희망"], ["(자율/봉사) 우리 마을 도시재생 프로젝트","전체"], ["(자율) 지역 연계 실천·모의공청회","희망"]]},
+  {name:"3학년 · 실천·진학",items:[["학생주도 리더십캠프/학생자치 활동","학생자치"], ["초중학생멘토링","희망 (2027 확대)"], ["사제동행스포츠","희망"], ["(자율) 지속가능한 지구 프로젝트","전체"], ["(봉사) 지속가능한 미래 실천 캠페인","희망"]]}
+ ]},
+ {name:"진로·진학 역량",color:"#e1e7ed",text:"#3e5267",years:[
+  {name:"1학년 · 탐색·기초",items:[["나만의 성장스토리북","2027 리로스쿨 연계 운영"], ["AI 진로진학컨설팅","공통"], ["(자율) 얼리버드 학습전략캠프","희망"], ["(진로) 계열탐색검사","전체"], ["(진로) 대학생 학과멘토링","선택/전체"], ["(진로) 희망학과 인포그래픽","전체"]]},
+  {name:"2학년 · 심화·확장",items:[["나만의 성장스토리북","2027 리로스쿨 연계 운영"], ["AI 진로진학컨설팅","공통"], ["(진로) 대학생 학과멘토링","선택/전체"], ["(봉사) 선후배진로진학멘토링","희망"]]},
+  {name:"3학년 · 실천·진학",items:[["나만의 성장스토리북","2027 리로스쿨 연계 운영"], ["AI 진로진학컨설팅","공통"], ["(진로) 진로 이슈 기사 작성","전체"], ["수능 특강 · 논술 특강 · 면접 특강","희망"]]}
+ ]}
+];
+const globalItems=[
+ ["(세특) AI 교과 융합 코티칭","희망 교과 (2027 확대)"],
+ ["과학학술제","선발/학년별"],
+ ["학생주도 리더십캠프/학생자치 활동","학생자치"],
+ ["초중학생멘토링","희망 (2027 확대)"],
+ ["사제동행스포츠","희망"],
+ ["(자율) 글래스 스텝 업(7·12월)","희망 · 2학년 중심"],
+ ["(자율) 굿모닝 클래식","선착순"],
+ ["(자율) 공동저자 책쓰기","희망"],
+ ["(자율) 동문특강/인문학 향연","전체 (2027 별별인문학)"],
+ ["(자율) 사계절 인문학","선착순"],
+ ["나만의 성장스토리북","2027 리로스쿨 연계 운영"],
+ ["AI 진로진학컨설팅","공통"]
+];
+const svg=document.getElementById('map'),scene=document.getElementById('scene'),detail=document.getElementById('detail');
+let activeCompetency=null, activeYear=null, globalExpanded=false, scale=1, tx=0,ty=0;
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs={},parent=scene){let e=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));parent.appendChild(e);return e}
+function wrapText(str,max=18){let out=[],line="";for(const ch of str){line+=ch;if(line.length>=max){out.push(line);line=""}}if(line)out.push(line);return out}
+function node(label,x,y,w,h,fill,textColor,sub,click,round=15){
+ let g=el('g',{class:'node',tabindex:'0',role:'button','aria-label':label});
+ const isEmptyProgram=label==='해당 학년 운영 프로그램 없음';
+ const rect=el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:round,fill:isEmptyProgram?'#f3f5f7':fill,stroke:isEmptyProgram?'#aab4bf':textColor},g);
+ if(isEmptyProgram)rect.setAttribute('stroke-dasharray','6 4');
+ let lines=wrapText(label,Math.max(8,Math.floor(w/9)));
+ const hasSub=!!sub, start=y-(lines.length-1)*8-(hasSub?5:0);
+ lines.forEach((ln,i)=>{let t=el('text',{x,y:start+i*17,fill:isEmptyProgram?'#697785':textColor},g);t.textContent=ln});
+ if(sub){let t=el('text',{x,y:y+h/2-10,fill:isEmptyProgram?'#8995a1':textColor,class:'sub'},g);t.textContent=sub}
+ g.addEventListener('click',e=>{e.stopPropagation();click&&click()});
+ g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();click&&click()}});
+ return g;
+}
+// Draw a curved connector between the nearest edges of two rounded nodes,
+// rather than starting at their centers (which used to cross through labels).
+function link(x1,y1,w1,h1,x2,y2,w2,h2){
+ const dx=x2-x1,dy=y2-y1;
+ const t1=1/Math.max(Math.abs(dx)/(w1/2||1),Math.abs(dy)/(h1/2||1),1);
+ const t2=1/Math.max(Math.abs(dx)/(w2/2||1),Math.abs(dy)/(h2/2||1),1);
+ const sx=x1+dx*t1,sy=y1+dy*t1, ex=x2-dx*t2,ey=y2-dy*t2;
+ const bend=Math.max(30,Math.min(115,Math.hypot(ex-sx,ey-sy)*.32));
+ const ux=dx/(Math.hypot(dx,dy)||1),uy=dy/(Math.hypot(dx,dy)||1);
+ el('path',{class:'link',d:`M${sx},${sy} C${sx+ux*bend},${sy+uy*bend} ${ex-ux*bend},${ey-uy*bend} ${ex},${ey}`});
+}
+function openDetail(title,meta,body){document.getElementById('dtitle').textContent=title;document.getElementById('dmeta').textContent=meta;document.getElementById('dbody').innerHTML=body;detail.style.display='block'}
+function render(){
+ scene.innerHTML='';
+ const cx=800,cy=545,rootW=230,rootH=78;
+ node('백석고 진로탄탄 로드맵',cx,cy,rootW,rootH,'#173d53','#fff','2026 · 핵심 역량별 프로그램',()=>{
+   activeCompetency=null;activeYear=null;detail.style.display='none';render();
+ },20);
+ // Five primary branches radiate from the central node.
+ const angles=[-150,-78,-6,66,138].map(a=>a*Math.PI/180);
+ const mainR=315;
+ data.forEach((d,i)=>{
+  const a=angles[i],x=cx+Math.cos(a)*mainR,y=cy+Math.sin(a)*mainR;
+  const mainW=190,mainH=58;
+  link(cx,cy,rootW,rootH,x,y,mainW,mainH);
+  node(d.name,x,y,mainW,mainH,d.color,d.text,'핵심 역량',()=>{
+    // Opening another competency closes the previously explored branch.
+    activeCompetency=(activeCompetency===i)?null:i;
+    activeYear=null;detail.style.display='none';render();
+  },18);
+  if(activeCompetency!==i)return;
+
+  // Fan the three year nodes around the selected competency's outward axis.
+  const yrRadius=205, perpX=-Math.sin(a),perpY=Math.cos(a);
+  d.years.forEach((yr,j)=>{
+    const offset=(j-1)*155;
+    const xx=x+Math.cos(a)*yrRadius+perpX*offset;
+    const yy=y+Math.sin(a)*yrRadius+perpY*offset;
+    const yw=176,yh=52;
+    link(x,y,mainW,mainH,xx,yy,yw,yh);
+    node(yr.name,xx,yy,yw,yh,'#f7f9fb',d.text,'학년',()=>{
+      activeYear=(activeYear===j)?null:j;
+      detail.style.display='none';render();
+    },16);
+    if(activeYear!==j)return;
+
+    // Show only the selected year's activities. Stack them with generous
+    // spacing along the same branch to avoid node collisions.
+    const items=yr.items, itemBase=xx+Math.cos(a)*225, itemYBase=yy+Math.sin(a)*225;
+    const rowGap=285;
+    items.forEach((it,k)=>{
+      const itemOffset=(k-(items.length-1)/2)*rowGap;
+      const ix=itemBase+perpX*itemOffset,iy=itemYBase+perpY*itemOffset;
+      const iw=250,ih=70;
+      link(xx,yy,yw,yh,ix,iy,iw,ih);
+      node(it[0],ix,iy,iw,ih,'#fff',d.text,it[1],()=>{
+        if(it[0]==='해당 학년 운영 프로그램 없음'){
+          openDetail(it[0],d.name+' · '+yr.name,
+            '<p>해당 학년에는 별도로 운영되는 프로그램이 없습니다.</p>');
+        }else{
+          openDetail(it[0],d.name+' · '+yr.name,
+            `<p><strong>참여 조건:</strong> ${it[1]}</p><p>프로그램 상세 내용은 현재 정리 중입니다. 관련 정보는 추후 추가로 업로드될 예정입니다.</p>`);
+        }
+      },14);
+    });
+  });
+ });
+ // Shared programs are separate from competency branches. Click the parent to reveal
+ // individually clickable program nodes; each child opens its own description panel.
+ const gx=800,gy=930,gw=238,gh=50;
+ link(cx,cy,rootW,rootH,gx,gy,gw,gh);
+ node('공통·별도 안내 프로그램',gx,gy,gw,gh,'#f1e8d9','#76572d',
+   globalExpanded?'하위 프로그램 보기':'눌러서 하위 프로그램 펼치기',()=>{
+     globalExpanded=!globalExpanded;detail.style.display='none';render();
+   },17);
+ if(globalExpanded){
+   const cols=3, colGap=310, rowGap=112, startX=gx-(cols-1)*colGap/2, startY=1060;
+   globalItems.forEach((it,k)=>{
+     const col=k%cols,row=Math.floor(k/cols);
+     const ix=startX+col*colGap,iy=startY+row*rowGap,iw=270,ih=76;
+     link(gx,gy,gw,gh,ix,iy,iw,ih);
+     node(it[0],ix,iy,iw,ih,'#fff','#76572d',it[1],()=>{
+       openDetail(it[0],'공통·별도 안내 프로그램',
+         `<p><strong>참여 조건:</strong> ${it[1]}</p><p>프로그램 상세 내용은 현재 정리 중입니다. 관련 정보는 추후 추가로 업로드될 예정입니다.</p>`);
+     },14);
+   });
+ }
+
+}
+function fit(){const b=svg.getBoundingClientRect();let s=Math.min(b.width/1600,b.height/1100)*Math.pow(1.15,7);scale=s;tx=(b.width-1600*s)/2;ty=(b.height-1100*s)/2;scene.setAttribute('transform',`translate(${tx},${ty}) scale(${scale})`)}
+render();fit();window.addEventListener('resize',fit);
+document.getElementById('close').onclick=()=>detail.style.display='none';
+document.getElementById('collapse').onclick=()=>{activeCompetency=null;activeYear=null;globalExpanded=false;detail.style.display='none';render();fit()};
+document.getElementById('expand').onclick=()=>{activeCompetency=0;activeYear=0;globalExpanded=false;detail.style.display='none';render();fit()};
+function applyTransform(){scene.setAttribute('transform',`translate(${tx},${ty}) scale(${scale})`)}
+function svgPoint(clientX,clientY){
+ const pt=svg.createSVGPoint();pt.x=clientX;pt.y=clientY;
+ return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+function zoomAt(clientX,clientY,factor){
+ const p=svgPoint(clientX,clientY);
+ const nextScale=Math.max(0.12,Math.min(8,scale*factor));
+ const ratio=nextScale/scale;
+ tx=p.x-(p.x-tx)*ratio;ty=p.y-(p.y-ty)*ratio;scale=nextScale;applyTransform();
+}
+function zoomAtCenter(factor){const r=svg.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,factor)}
+document.getElementById('zoomIn').onclick=()=>zoomAtCenter(1.15);
+document.getElementById('zoomOut').onclick=()=>zoomAtCenter(1/1.15);
+let drag=null;
+const activePointers=new Map();
+let pinch=null;
+function pointerDistance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function pointerMidpoint(a,b){return {x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
+svg.addEventListener('pointerdown',e=>{
+ svg.setPointerCapture(e.pointerId);activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY,onNode:!!e.target.closest('.node')});
+ if(activePointers.size===1){if(!e.target.closest('.node'))drag={x:e.clientX,y:e.clientY,tx,ty};else drag=null;}
+ else if(activePointers.size===2){
+  const pts=[...activePointers.values()],mid=pointerMidpoint(pts[0],pts[1]),p=svgPoint(mid.x,mid.y);
+  pinch={distance:pointerDistance(pts[0],pts[1]),scale,anchorX:(p.x-tx)/scale,anchorY:(p.y-ty)/scale};drag=null;
+ }
+});
+svg.addEventListener('pointermove',e=>{
+ if(!activePointers.has(e.pointerId))return;
+ activePointers.set(e.pointerId,{...activePointers.get(e.pointerId),x:e.clientX,y:e.clientY});
+ if(activePointers.size>=2&&pinch){
+  const pts=[...activePointers.values()],mid=pointerMidpoint(pts[0],pts[1]),distance=pointerDistance(pts[0],pts[1]);
+  scale=Math.max(0.12,Math.min(8,pinch.scale*distance/(pinch.distance||1)));
+  const p=svgPoint(mid.x,mid.y);tx=p.x-pinch.anchorX*scale;ty=p.y-pinch.anchorY*scale;applyTransform();
+ }else if(drag){
+  tx=drag.tx+(e.clientX-drag.x)*1.35;ty=drag.ty+(e.clientY-drag.y)*1.35;applyTransform();
+ }
+});
+function endPointer(e){
+ if(!activePointers.has(e.pointerId))return;
+ activePointers.delete(e.pointerId);pinch=null;
+ if(activePointers.size===1){const p=[...activePointers.values()][0];drag=p.onNode?null:{x:p.x,y:p.y,tx,ty}}
+ else drag=null;
+}
+svg.addEventListener('pointerup',endPointer);
+svg.addEventListener('pointercancel',endPointer);
+svg.addEventListener('lostpointercapture',endPointer);
+svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY<0?1.08:1/1.08)},{passive:false});
+</script>
+</body>
+</html>
